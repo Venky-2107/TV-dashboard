@@ -11,7 +11,7 @@
   <div v-else-if="show">
     <div class="details-page" v-if="show">
       <!-- back to home button -->
-      <section><button @click="backToHome">Back to home</button></section>
+      <button class="back-btn" @click="backToHome">← Back to home</button>
 
       <!-- HERO SECTION -->
       <div class="hero" v-if="show">
@@ -242,5 +242,30 @@ function backToHome() {
 .hero {
   border-bottom: 1px solid #222;
   padding-bottom: 20px;
+}
+
+.back-btn {
+  background: transparent;
+  border: none;
+
+  color: #ffffff;
+  font-size: 14px;
+
+  cursor: pointer;
+  padding: 6px 10px;
+
+  border-radius: 6px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  transition: all 0.2s ease;
+  margin: 10px;
+}
+
+.back-btn:hover {
+  background: #ffffff;
+  color: #111827; /* dark text on white bg */
 }
 </style>
