@@ -3,9 +3,11 @@
     <h2 class="genre-title">{{ genre }}</h2>
 
     <div class="row-wrapper">
-      <button class="scroll-btn left" @click="scrollLeft">‹</button>
+      <button class="scroll-btn left" @click="scrollLeft" v-if="showLeft">
+        ‹
+      </button>
 
-      <div class="row-container" ref="container">
+      <div class="row-container" ref="container" @scroll="updateScrollButtons">
         <ShowCard
           v-for="show in shows.slice(0, visibleCount)"
           :key="show.id"
@@ -13,18 +15,22 @@
         />
       </div>
 
-      <button class="scroll-btn right" @click="scrollRight">›</button>
+      <button class="scroll-btn right" @click="scrollRight" v-if="showRight">
+        ›
+      </button>
     </div>
   </div>
 </template>
 
 <script setup>
 import ShowCard from "./ShowCard.vue";
-import { ref, watch } from "vue";
+import { onMounted, ref, watch } from "vue";
 
 const visibleCount = ref(10);
 const container = ref(null);
 const scrollAmount = 300;
+const showLeft = ref(false);
+const showRight = ref(true);
 
 const props = defineProps({
   genre: String,
@@ -39,6 +45,21 @@ watch(
     }
   },
 );
+
+onMounted(() => {
+  updateScrollButtons();
+});
+
+const updateScrollButtons = () => {
+  const el = container.value;
+  console.log("container value", el.scrollLeft);
+
+  if (!el) return;
+
+  showLeft.value = el.scrollLeft > 0;
+
+  showRight.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+};
 
 const scrollLeft = () => {
   if (!container.value) return;
@@ -106,8 +127,11 @@ const scrollRight = () => {
     max-width: 100%;
     overflow-x: auto;
   }
-  .row-wrapper::before{
+  .row-wrapper::before {
     background: none;
+  }
+  .scroll-btn{
+    display: none;
   }
 }
 

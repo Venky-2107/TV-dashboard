@@ -136,3 +136,11 @@ http://localhost:5173
 * No over-engineering was introduced given the time constraint
 
 ---
+
+## Future Improvements
+
+* Improve landing experience by introducing clear sections like Trending, Top Rated, and Airing Today to make the first screen more useful and engaging
+* Enhance show cards by displaying only essential information such as poster, title, rating, year, and status to improve scannability
+* Add basic filtering and sorting capabilities (genre, rating, status, popularity) to make the dashboard more interactive and user-driven
+* Improve the show details page by adding structured information such as seasons, runtime, status, and a clearer overview section, along with a more mobile-friendly cast layout
+* Introduce proper UI states including skeleton loaders, empty states, retry mechanisms, and fallback images to improve perceived completeness
