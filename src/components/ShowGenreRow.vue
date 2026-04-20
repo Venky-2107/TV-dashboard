@@ -3,19 +3,35 @@
     <h2 class="genre-title">{{ genre }}</h2>
 
     <div class="row-wrapper">
-      <button class="scroll-btn left" @click="scrollLeft" v-if="showLeft">
+      <button
+        class="scroll-btn left"
+        aria-label="scroll left"
+        @click="scrollLeft"
+        v-if="showLeft"
+      >
         ‹
       </button>
 
-      <div class="row-container" ref="container" @scroll="updateScrollButtons">
+      <div
+        class="row-container"
+        role="list"
+        ref="container"
+        @scroll="updateScrollButtons"
+      >
         <ShowCard
           v-for="show in shows.slice(0, visibleCount)"
           :key="show.id"
           :show="show"
+          role="listitem"
         />
       </div>
 
-      <button class="scroll-btn right" @click="scrollRight" v-if="showRight">
+      <button
+        class="scroll-btn right"
+        aria-label="scroll right"
+        @click="scrollRight"
+        v-if="showRight"
+      >
         ›
       </button>
     </div>
@@ -130,7 +146,7 @@ const scrollRight = () => {
   .row-wrapper::before {
     background: none;
   }
-  .scroll-btn{
+  .scroll-btn {
     display: none;
   }
 }

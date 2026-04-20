@@ -1,15 +1,22 @@
 <template>
   <!-- Displays each card with image and show name in bottom -->
-  <div class="card" @click="showCardDetails">
+  <div class="card" @click="showCardDetails" @keyup.enter="showCardDetails">
     <div class="image-wrapper">
       <!-- Image -->
-      <img v-if="show.image" :src="show.image.medium" @error="onImageError" />
+      <img
+        v-if="show.image"
+        :src="show.image.medium"
+        @error="onImageError"
+        alt=""
+      />
 
       <!-- Fallback -->
       <div v-else class="fallback">No Image</div>
 
       <!-- Rating (always inside wrapper) -->
-      <div class="rating">⭐ {{ show.rating?.average || "N/A" }}</div>
+      <div class="rating" aria-label="Rating">
+        <span aria-hidden="true">⭐</span> {{ show.rating?.average || "N/A" }}
+      </div>
     </div>
 
     <p class="title">{{ show.name }}</p>
@@ -115,6 +122,7 @@ img {
   font-size: 14px;
   font-weight: 600;
 }
+
 .fallback {
   width: 100%;
   height: 240px;

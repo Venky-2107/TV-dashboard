@@ -1,22 +1,29 @@
 <template>
   <Header />
-  <div v-if="error" class="error">
-    {{ error }}
-    <button @click="getShows">Retry</button>
-  </div>
-  <div>
-    <div v-if="loading"><LoadingSpinner /></div>
-    <div v-if="hasNewData" class="banner" @click="handleBannerClick">
-      {{ newShowsCount }} new shows added ↑ Click to view
+  <main>
+    <div v-if="error" class="error" role="alert">
+      {{ error }}
+      <button @click="getShows">Retry</button>
     </div>
+    <div>
+      <div v-if="loading"><LoadingSpinner /></div>
+      <div
+        v-if="hasNewData"
+        class="banner"
+        role="status"
+        @click="handleBannerClick"
+      >
+        {{ newShowsCount }} new shows added ↑ Click to view
+      </div>
 
-    <ShowGenreRow
-      v-for="[genre, shows] in Object.entries(groupedShows).slice(0, 10)"
-      :key="genre"
-      :genre="genre"
-      :shows="shows"
-    />
-  </div>
+      <ShowGenreRow
+        v-for="[genre, shows] in Object.entries(groupedShows).slice(0, 10)"
+        :key="genre"
+        :genre="genre"
+        :shows="shows"
+      />
+    </div>
+  </main>
 </template>
 
 <script setup>

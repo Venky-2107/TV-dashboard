@@ -1,18 +1,20 @@
 <template>
   <Header />
-  <div v-if="error" class="error">
-    {{ error }}
-  </div>
-  <div>
-    <h1 class="results-for">Results for "{{ $route.query.q }}"</h1>
-    <h2>{{ searchResults.length }} results found</h2>
-
-    <div v-if="loading"><LoadingSpinner /></div>
-
-    <div v-else class="results">
-      <ShowCard v-for="show in searchResults" :key="show.id" :show="show" />
+  <main>
+    <div v-if="error" class="error" role="alert">
+      {{ error }}
     </div>
-  </div>
+    <div>
+      <h1 class="results-for">Results for "{{ $route.query.q }}"</h1>
+      <h2 aria-live="polite">{{ searchResults.length }} results found</h2>
+
+      <div v-if="loading"><LoadingSpinner /></div>
+
+      <div v-else class="results">
+        <ShowCard v-for="show in searchResults" :key="show.id" :show="show" />
+      </div>
+    </div>
+  </main>
 </template>
 
 <script setup>
@@ -25,12 +27,6 @@ import Header from "../components/Header.vue";
 
 const route = useRoute();
 const { searchResults, loading, search, error } = useSearch();
-const fallback =
-  "https://via.placeholder.com/210x295?text=No+Image";
-
-const onImageError = (e) => {
-  e.target.src = fallback;
-};
 
 onMounted(() => {
   search(route.query.q);
@@ -53,6 +49,6 @@ watch(
   margin-top: 30px;
 }
 .results-for {
-   font-weight: bold;
+  font-weight: bold;
 }
 </style>

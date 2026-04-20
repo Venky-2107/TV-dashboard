@@ -10,7 +10,7 @@ export function useShowDetails() {
   const loading = ref(false);
   const error = ref(null);
 
-   const getShowDetails = async (id) => {
+  const getShowDetails = async (id) => {
     loading.value = true;
     error.value = null;
 

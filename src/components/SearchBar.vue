@@ -1,12 +1,13 @@
 <template>
   <!-- Search input bar common to all views -->
   <div class="search-wrapper">
-    <span class="icon">🔍</span>
+    <span class="icon" aria-hidden="true">🔍</span>
 
     <input
       v-model="query"
       type="text"
       placeholder="Search shows..."
+      aria-label="Search shows"
       @input="onInput"
     />
   </div>
@@ -62,7 +63,8 @@ const onInput = () => {
   align-items: center;
 
   width: 100%;
-  max-width: 400px; /* ✅ limit width on desktop */
+  max-width: 400px;
+  /* ✅ limit width on desktop */
   flex: 1;
   min-width: 0;
 }

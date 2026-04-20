@@ -18,9 +18,9 @@ defineProps({
   /** Text shown beneath the spinner */
   message: {
     type: String,
-    default: 'Loading...',
+    default: "Loading...",
   },
-})
+});
 </script>
 
 <style scoped>

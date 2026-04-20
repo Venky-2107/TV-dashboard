@@ -8,9 +8,9 @@ vi.mock("../../services/tvmaze", () => ({
 
 import { searchShows } from "../../services/tvmaze";
 
-beforeEach(()=>{
-    vi.clearAllMocks()
-})
+beforeEach(() => {
+  vi.clearAllMocks();
+});
 
 describe("useSearch", () => {
   it("Should initialize with default values", () => {

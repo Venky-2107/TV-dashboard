@@ -1,8 +1,10 @@
 <template>
-  <div class="header">
-    <div class="app-name">📺 Tv app dashboard</div>
+  <header class="header">
+    <div class="app-name">
+      <span aria-hidden="true">📺</span> Tv app dashboard
+    </div>
     <SearchBar />
-  </div>
+  </header>
 </template>
 
 <script setup>
@@ -16,7 +18,8 @@ import SearchBar from "./SearchBar.vue";
   align-items: center;
   padding: 10px 10px 10px 0;
   gap: 20px;
-  flex-wrap: wrap; /* ✅ allows wrapping */
+  flex-wrap: wrap;
+  /* ✅ allows wrapping */
 }
 
 .app-name {
@@ -27,8 +30,10 @@ import SearchBar from "./SearchBar.vue";
 /* Mobile */
 @media (max-width: 768px) {
   .header {
-    flex-direction: column; /* stack vertically */
-    align-items: stretch; /* full width */
+    flex-direction: column;
+    /* stack vertically */
+    align-items: stretch;
+    /* full width */
     padding: 12px;
     min-width: 0;
   }
@@ -38,7 +43,8 @@ import SearchBar from "./SearchBar.vue";
   }
 
   :deep(input) {
-    width: 100%; /* search full width */
+    width: 100%;
+    /* search full width */
   }
 }
 </style>

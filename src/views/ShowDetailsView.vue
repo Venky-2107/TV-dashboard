@@ -1,70 +1,79 @@
 <template>
-  <!-- Loading state -->
-  <div v-if="loading"><LoadingSpinner /></div>
+  <main>
+    <!-- Loading state -->
+    <div v-if="loading"><LoadingSpinner /></div>
 
-  <!-- Error if any -->
-  <div v-else-if="error" class="error">
-    {{ error }}
-  </div>
+    <!-- Error if any -->
+    <div v-else-if="error" class="error">
+      {{ error }}
+    </div>
 
-  <!-- hero section with cast details  -->
-  <div v-else-if="show">
-    <div class="details-page" v-if="show">
-      <!-- back to home button -->
-      <button class="back-btn" @click="backToHome">← Back to home</button>
+    <!-- hero section with cast details  -->
+    <div v-else-if="show">
+      <div class="details-page" v-if="show">
+        <!-- back to home button -->
+        <button class="back-btn" @click="backToHome">
+          <span aria-hidden="true">←</span> Back to home
+        </button>
 
-      <!-- HERO SECTION -->
-      <div class="hero" v-if="show">
-        <!-- LEFT: image -->
-        <div class="poster">
-          <img
-            v-if="show.image"
-            :src="show.image.medium"
-            @error="onImageError"
-          />
+        <!-- HERO SECTION -->
+        <div class="hero" v-if="show">
+          <!-- LEFT: image -->
+          <div class="poster">
+            <img
+              v-if="show.image"
+              :src="show.image.medium"
+              @error="onImageError"
+              :alt="`Poster of ${show.name}`"
+            />
 
-          <div v-else class="fallback">No Image</div>
-        </div>
-
-        <!-- RIGHT: info -->
-        <div class="details">
-          <h1 class="title">{{ show.name }}</h1>
-
-          <p class="rating">⭐ {{ show.rating?.average || "N/A" }}</p>
-
-          <!-- genres -->
-          <div class="genres">
-            <span v-for="g in show.genres" :key="g">{{ g }}</span>
+            <div v-else class="fallback">No Image</div>
           </div>
 
-          <!-- summary -->
-          <p class="summary" v-html="show.summary"></p>
+          <!-- RIGHT: info -->
+          <div class="details">
+            <h1 class="title">{{ show.name }}</h1>
+
+            <p class="rating">
+              <span aria-hidden="true">⭐</span>
+              {{ show.rating?.average || "N/A" }}
+            </p>
+
+            <!-- genres -->
+            <div class="genres">
+              <span v-for="g in show.genres" :key="g">{{ g }}</span>
+            </div>
+
+            <!-- summary -->
+            <p class="summary" v-html="show.summary"></p>
+          </div>
         </div>
-      </div>
 
-      <!-- CAST SECTION -->
-      <div class="cast-section" v-if="cast.length">
-        <h2>Cast</h2>
+        <!-- CAST SECTION -->
+        <div class="cast-section" v-if="cast.length">
+          <h2>Cast</h2>
 
-        <div class="cast-grid">
-          <div
-            v-for="member in cast.slice(0, 12)"
-            :key="member.person.id"
-            class="cast-card"
-          >
-            <div v-if="!member.person.image" class="fallback small">N/A</div>
+          <div class="cast-grid">
+            <div
+              v-for="member in cast.slice(0, 12)"
+              :key="member.person.id"
+              class="cast-card"
+            >
+              <div v-if="!member.person.image" class="fallback small">N/A</div>
 
-            <img
-              v-else
-              :src="member.person.image.medium"
-              @error="onImageError"
-            />
-            <p>{{ member.person.name }}</p>
+              <img
+                v-else
+                :src="member.person.image.medium"
+                @error="onImageError"
+                :alt="`Photo of ${member.person.name}`"
+              />
+              <p>{{ member.person.name }}</p>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
+  </main>
 </template>
 
 <script setup>
@@ -72,6 +81,7 @@ import { onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useShowDetails } from "../composables/useShowDetails";
 import LoadingSpinner from "../components/LoadingSpinner.vue";
+import { ssrExportNameKey } from "vite/module-runner";
 
 const route = useRoute();
 const router = useRouter();

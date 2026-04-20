@@ -23,8 +23,8 @@ describe("ShowCard", () => {
       props: { show },
     });
 
-    await wrapper.find('.card').trigger("click");
-    await nextTick()
+    await wrapper.find(".card").trigger("click");
+    await nextTick();
     expect(mockPush).toHaveBeenCalledWith({
       name: "ShowDetails",
       params: { id: 1 },

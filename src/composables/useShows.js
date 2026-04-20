@@ -15,7 +15,7 @@ export function useShows() {
     if (loading.value) return;
 
     loading.value = true;
-    error.value = null; 
+    error.value = null;
 
     try {
       const isFirstLoad = shows.value.length === 0;
