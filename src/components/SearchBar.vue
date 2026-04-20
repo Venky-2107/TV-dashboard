@@ -92,17 +92,23 @@ input {
   border-radius: 25px;
   border: 1px solid #333;
 
-  background: #222;
+  background: #343434;
   color: #fff;
 
   transition: all 0.2s ease;
 }
 
 /* focus effect */
-input:focus {
+/* input:focus {
   outline: none;
   border-color: #e50914;
   box-shadow: 0 0 6px rgba(229, 9, 20, 0.6);
+} */
+
+input:focus {
+  outline: none;
+  border-color: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3);
 }
 
 /* icon positioning */
