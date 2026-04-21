@@ -1,7 +1,8 @@
 <template>
-  <Header />
-  <main>
-    <div v-if="error" class="error" role="alert">
+  <div class="container">
+    <Header />
+    <main>
+      <div v-if="error" class="error" role="alert">
       {{ error }}
       <button @click="getShows">Retry</button>
     </div>
@@ -16,14 +17,15 @@
         {{ newShowsCount }} new shows added ↑ Click to view
       </div>
 
-      <ShowGenreRow
-        v-for="[genre, shows] in Object.entries(groupedShows).slice(0, 10)"
-        :key="genre"
-        :genre="genre"
-        :shows="shows"
-      />
-    </div>
-  </main>
+        <ShowGenreRow
+          v-for="[genre, shows] in Object.entries(groupedShows).slice(0, 10)"
+          :key="genre"
+          :genre="genre"
+          :shows="shows"
+        />
+      </div>
+    </main>
+  </div>
 </template>
 
 <script setup>

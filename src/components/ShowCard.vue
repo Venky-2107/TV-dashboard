@@ -111,8 +111,8 @@ img {
   bottom: 4px;
   left: 4px;
   font-size: 12px;
-  background: rgba(0, 0, 0, 0.7);
-  padding: 4px 6px;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 2px 6px;
   border-radius: 4px;
 }
 

@@ -1,7 +1,8 @@
 <template>
-  <Header />
-  <main>
-    <div v-if="error" class="error" role="alert">
+  <div class="container">
+    <Header />
+    <main>
+      <div v-if="error" class="error" role="alert">
       {{ error }}
     </div>
     <div>
@@ -10,11 +11,12 @@
 
       <div v-if="loading"><LoadingSpinner /></div>
 
-      <div v-else class="results">
-        <ShowCard v-for="show in searchResults" :key="show.id" :show="show" />
+        <div v-else class="results">
+          <ShowCard v-for="show in searchResults" :key="show.id" :show="show" />
+        </div>
       </div>
-    </div>
-  </main>
+    </main>
+  </div>
 </template>
 
 <script setup>

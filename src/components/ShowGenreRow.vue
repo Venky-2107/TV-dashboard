@@ -179,15 +179,16 @@ const scrollRight = () => {
   padding-left: 20px;
 }
 
-.row h2 {
+/* .row h2 {
   margin-bottom: 10px;
-}
+} */
 
 .genre-title {
   text-align: left; /* ensure left alignment */
   font-size: 20px;
   font-weight: 700;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+  margin-top: 24px;
   position: relative;
   border-bottom: 1px solid #333;
   padding-bottom: 6px;
@@ -202,7 +203,7 @@ const scrollRight = () => {
   top: 50%;
   transform: translateY(-50%);
   width: 4px;
-  height: 20px;
+  height: 30px;
   background: #e50914; /* Netflix red vibe */
   border-radius: 2px;
 }
