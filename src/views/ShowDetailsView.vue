@@ -1,78 +1,297 @@
 <template>
-  <main>
-    <div v-if="loading"><LoadingSpinner /></div>
+  <main id="main-content">
+    <!-- Skip to main content link for keyboard users -->
+    <a href="#show-info" class="skip-link">Skip to show information</a>
 
-    <div v-else-if="error" class="error">
-      {{ error }}
+    <div
+      v-if="loading"
+      role="status"
+      aria-live="polite"
+      aria-label="Loading show details"
+      class="loading-screen"
+    >
+      <LoadingSpinner />
+      <span class="sr-only">Loading show details, please wait…</span>
     </div>
 
-    <div v-else-if="show" class="details-page">
-      <div class="bg-image" :style="backgroundStyle"></div>
-      <div class="overlay"></div>
-      
+    <div
+      v-else-if="error"
+      role="alert"
+      aria-live="assertive"
+      class="error-screen"
+    >
+      <p>{{ error }}</p>
+      <button @click="backToHome" class="back-btn">← Back to home</button>
+    </div>
+
+    <div
+      v-else-if="show"
+      class="details-page"
+      :aria-label="`Show details for ${show.name}`"
+    >
+      <!-- BACKGROUND: dark left, poster right -->
+      <div class="bg-left" aria-hidden="true"></div>
+      <div
+        class="bg-poster"
+        :style="posterStyle"
+        role="img"
+        :aria-label="`Poster image for ${show.name}`"
+      ></div>
+      <div class="bg-poster-fade" aria-hidden="true"></div>
+
+      <!-- MAIN CONTENT: bottom-left -->
       <div class="content">
-        <!-- back to home button -->
-        <button class="back-btn" @click="backToHome">
-          <span aria-hidden="true">←</span> Back to home
+        <button
+          class="back-btn"
+          @click="backToHome"
+          aria-label="Go back to home page"
+        >
+          ← Back
         </button>
 
-        <div class="netflix-layout">
-          <!-- LEFT SIDE: INFO -->
-          <div class="info-section">
-            <h1 class="title">{{ show.name }}</h1>
+        <section
+          id="show-info"
+          class="info-section"
+          :aria-label="`Details for ${show.name}`"
+        >
+          <h1 class="title">{{ show.name }}</h1>
 
-            <div class="meta-row">
-              <span class="match" v-if="show.rating?.average">
-                {{ Math.round((show.rating.average / 10) * 100) }}% Match
-              </span>
-              <span class="year" v-if="show.premiered">{{ show.premiered.substring(0, 4) }}</span>
-              <span class="certification" v-if="show.network?.country?.code">{{ show.network.country.code }}</span>
-              <span class="runtime" v-if="show.runtime">{{ show.runtime }}m</span>
-              <span class="network" v-if="show.network?.name">{{ show.network.name }}<template v-if="show.type">, {{ show.type }}</template></span>
-            </div>
-            
-            <div class="genres-row">
-              {{ show.genres?.join(", ") }}
-            </div>
-
-            <!-- summary -->
-            <div class="summary clamp-3" v-html="show.summary"></div>
-
-            <div class="actions">
-              <button class="btn-primary">
-                <span class="icon">▶</span> WATCH
-              </button>
-              <button class="btn-circle" title="Add to My List">
-                <span>+</span>
-              </button>
-              <button class="btn-circle" title="Share">
-                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg></span>
-              </button>
-              <button class="btn-circle" title="Rate">
-                <span>👍</span>
-              </button>
-              <button class="btn-circle" title="Dislike">
-                <span>👎</span>
-              </button>
-            </div>
+          <div class="meta-row" role="list" aria-label="Show metadata">
+            <span
+              v-if="show.rating?.average"
+              class="match"
+              role="listitem"
+              :aria-label="`${Math.round((show.rating.average / 10) * 100)} percent match`"
+            >
+              {{ Math.round((show.rating.average / 10) * 100) }}% Match
+            </span>
+            <span
+              v-if="show.premiered"
+              role="listitem"
+              :aria-label="`Released in ${show.premiered.substring(0, 4)}`"
+            >
+              {{ show.premiered.substring(0, 4) }}
+            </span>
+            <span
+              v-if="show.network?.country?.code"
+              class="badge"
+              role="listitem"
+              :aria-label="`Country: ${show.network.country.code}`"
+            >
+              {{ show.network.country.code }}
+            </span>
+            <span
+              v-if="show.runtime"
+              role="listitem"
+              :aria-label="`Runtime: ${show.runtime} minutes`"
+            >
+              {{ show.runtime }}m
+            </span>
+            <span
+              v-if="show.network?.name"
+              role="listitem"
+              :aria-label="`Network: ${show.network.name}`"
+            >
+              {{ show.network.name
+              }}<template v-if="show.type">, {{ show.type }}</template>
+            </span>
           </div>
 
-          <!-- RIGHT SIDE: CAST -->
-          <div class="cast-sidebar" v-if="cast.length">
-            <h3>CAST</h3>
-            <div class="cast-list">
-              <div v-for="member in cast.slice(0, 6)" :key="member.person.id" class="cast-item">
-                <img v-if="member.person.image" :src="member.person.image.medium" @error="onImageError" :alt="member.person.name" />
-                <div v-else class="fallback-avatar"></div>
-                <div class="cast-names">
-                  <p class="real-name">{{ member.person.name }}</p>
-                  <p class="char-name">{{ member.character?.name }}</p>
-                </div>
-              </div>
-            </div>
+          <div
+            class="summary"
+            v-html="show.summary"
+            aria-label="Show summary"
+          ></div>
+
+          <div
+            class="actions"
+            role="group"
+            :aria-label="`Actions for ${show.name}`"
+          >
+            <button class="btn-watch" :aria-label="`Watch ${show.name}`">
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                width="14"
+                height="14"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <polygon points="5,3 19,12 5,21" />
+              </svg>
+              WATCH
+            </button>
+
+            <button class="btn-icon" aria-label="Add to My List">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                width="16"
+                height="16"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
+
+            <button class="btn-icon" aria-label="Share this show">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                width="16"
+                height="16"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                <polyline points="16 6 12 2 8 6" />
+                <line x1="12" y1="2" x2="12" y2="15" />
+              </svg>
+            </button>
+
+            <span class="divider" role="separator" aria-hidden="true"></span>
+
+            <button
+              class="btn-icon"
+              aria-label="Like this show"
+              aria-pressed="false"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                width="16"
+                height="16"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"
+                />
+                <path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" />
+              </svg>
+            </button>
+
+            <button
+              class="btn-icon"
+              aria-label="Dislike this show"
+              aria-pressed="false"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                width="16"
+                height="16"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"
+                />
+                <path
+                  d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"
+                />
+              </svg>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <aside class="right-panel" aria-label="Show sidebar: episodes and cast">
+        <!-- Mini show card -->
+        <div
+          class="now-showing"
+          v-if="show.image"
+          aria-label="Currently viewing"
+        >
+          <img
+            :src="show.image.medium"
+            :alt="`Poster for ${show.name}`"
+            class="now-img"
+            @error="onImageError"
+            loading="lazy"
+          />
+          <div class="now-info">
+            <p class="now-title">{{ show.name }}</p>
+            <p class="now-meta" aria-label="Year and genre">
+              {{ show.premiered?.substring(0, 4) }} · {{ show.genres?.[0] }}
+            </p>
           </div>
         </div>
-      </div>
+
+        <!-- Episodes -->
+        <section aria-labelledby="episodes-heading">
+          <h2 id="episodes-heading" class="panel-heading">EPISODES</h2>
+          <ul class="episode-list" role="list">
+            <li v-for="n in 3" :key="n" class="episode-item" role="listitem">
+              <div class="episode-thumb" aria-hidden="true">
+                <img
+                  v-if="show.image"
+                  :src="show.image.medium"
+                  :alt="`Episode ${n} thumbnail`"
+                  @error="onImageError"
+                  loading="lazy"
+                />
+              </div>
+              <div class="episode-info">
+                <p class="ep-title">Episode {{ n }}</p>
+                <p class="ep-runtime" :aria-label="`${show.runtime} minutes`">
+                  {{ show.runtime }}m
+                </p>
+              </div>
+            </li>
+          </ul>
+          <button class="view-more" aria-label="View all episodes">
+            + View More Episodes
+          </button>
+        </section>
+
+        <!-- Cast -->
+        <section v-if="cast.length" aria-labelledby="cast-heading">
+          <h2 id="cast-heading" class="panel-heading">CAST</h2>
+          <ul class="cast-list" role="list">
+            <li
+              v-for="member in cast.slice(0, 5)"
+              :key="member.person.id"
+              class="cast-item"
+              role="listitem"
+            >
+              <img
+                v-if="member.person.image"
+                :src="member.person.image.medium"
+                :alt="`Photo of ${member.person.name}`"
+                class="cast-avatar"
+                @error="onImageError"
+                loading="lazy"
+              />
+              <div
+                v-else
+                class="cast-avatar fallback"
+                role="img"
+                :aria-label="`No photo available for ${member.person.name}`"
+              >
+                {{ member.person.name?.charAt(0) }}
+              </div>
+              <div class="cast-names">
+                <p class="cast-real">{{ member.person.name }}</p>
+                <p class="cast-char">
+                  <span class="sr-only">as </span>{{ member.character?.name }}
+                </p>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </aside>
     </div>
   </main>
 </template>
@@ -82,28 +301,24 @@ import { onMounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useShowDetails } from "../composables/useShowDetails";
 import LoadingSpinner from "../components/LoadingSpinner.vue";
-import { ssrExportNameKey } from "vite/module-runner";
 
 const route = useRoute();
 const router = useRouter();
 const { cast, show, loading, error, getShowDetails } = useShowDetails();
-const fallback = "https://via.placeholder.com/210x295?text=No+Image";
 
 const onImageError = (e) => {
-  e.target.src = fallback;
+  e.target.style.visibility = "hidden";
 };
 
 onMounted(() => {
   getShowDetails(route.params.id);
 });
 
-const backgroundStyle = computed(() => {
+// Use the portrait poster (medium/original) as a contained image on the right
+const posterStyle = computed(() => {
   const imageUrl = show.value?.image?.original || show.value?.image?.medium;
   if (!imageUrl) return {};
-
-  return {
-    backgroundImage: `url('${imageUrl}')`,
-  };
+  return { backgroundImage: `url('${imageUrl}')` };
 });
 
 function backToHome() {
@@ -112,274 +327,520 @@ function backToHome() {
 </script>
 
 <style scoped>
-.details-page {
+/* ── RESET ── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+
+/* ── ACCESSIBILITY ── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 9999;
+  background: #fff;
+  color: #000;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 4px;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Keyboard focus ring on all interactive elements */
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* ── LOADING / ERROR ── */
+.loading-screen,
+.error-screen {
   min-height: 100vh;
-  position: relative;
-  background: #000;
-  color: #fff;
   display: flex;
-  overflow-x: hidden;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a0a;
+  color: #fff;
+  gap: 16px;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
-.bg-image {
+/* ── PAGE ── */
+.details-page {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #0a0a0a;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #fff;
+}
+
+/* ── BACKGROUND LAYERS ── */
+
+/* Solid dark base */
+.bg-left {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center 20%;
-  background-repeat: no-repeat;
+  background: #0a0a0a;
   z-index: 0;
 }
 
-.overlay {
+/*
+  Portrait poster sits on the right half.
+  background-size: contain  → never crops or stretches the poster.
+  background-color: #0a0a0a → fills the empty bars (letterbox/pillarbox) with the page bg.
+  background-position: right center → anchors the poster to the right edge.
+*/
+.bg-poster {
   position: absolute;
-  inset: 0;
-  background: 
-    linear-gradient(to right, #000 0%, rgba(0,0,0,0.85) 35%, transparent 60%, rgba(0,0,0,0.85) 80%, #000 100%),
-    linear-gradient(to top, #000 0%, transparent 60%);
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-color: #0a0a0a;
   z-index: 1;
 }
 
-.content {
-  position: relative;
+/*
+  Horizontal fade that blends the poster into the dark left side.
+  Starts fully opaque dark, goes transparent over the poster area.
+*/
+.bg-poster-fade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    #0a0a0a 0%,
+    #0a0a0a 35%,
+    rgba(10, 10, 10, 0.9) 55%,
+    rgba(10, 10, 10, 0.4) 75%,
+    transparent 100%
+  );
   z-index: 2;
-  width: 100%;
-  padding: 30px 4vw;
+}
+
+/* ── MAIN CONTENT ── */
+.content {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 4vw 6vh;
+  pointer-events: none;
 }
 
 .back-btn {
+  position: absolute;
+  top: 24px;
+  left: 4vw;
   background: transparent;
   border: none;
-  color: #ccc;
-  font-size: 16px;
+  color: #aaa;
+  font-size: 0.85rem;
   cursor: pointer;
-  align-self: flex-start;
+  pointer-events: all;
+  letter-spacing: 0.4px;
   transition: color 0.2s;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 2rem;
-  padding: 0;
 }
 .back-btn:hover {
   color: #fff;
 }
 
-.netflix-layout {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end; /* Push to bottom naturally */
-  flex: 1;
-  margin-top: 5vh;
-  padding-bottom: 5vh;
-}
-
-/* LEFT INFO SECTION */
 .info-section {
-  max-width: 600px;
+  max-width: 500px;
+  pointer-events: all;
 }
 
 .title {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 4.5rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.2rem, 4.5vw, 3.8rem);
   font-weight: 700;
-  letter-spacing: -1px;
-  margin-bottom: 15px;
-  line-height: 1.1;
-  text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+  line-height: 1.05;
+  letter-spacing: -0.5px;
+  margin-bottom: 12px;
 }
 
 .meta-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 1rem;
-  font-weight: 600;
-  margin-bottom: 8px;
-  color: #bcbcbc;
-  text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #bbb;
+  margin-bottom: 14px;
 }
-
 .match {
-  color: #46d369; /* Netflix green */
-  font-weight: 800;
+  color: #46d369;
+  font-weight: 700;
 }
-
-.certification, .year, .runtime, .network {
-  color: #fff;
-}
-.certification {
-  border: 1px solid rgba(255,255,255,0.5);
-  padding: 1px 4px;
-  font-size: 0.85rem;
-  border-radius: 3px;
-  opacity: 0.9;
-}
-
-.genres-row {
-  color: #fff;
-  font-size: 1rem;
-  margin-bottom: 20px;
-  text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+.badge {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 0.72rem;
+  color: #bbb;
 }
 
 .summary {
-  font-size: 1.15rem;
-  line-height: 1.5;
-  color: #fff;
-  margin-bottom: 30px;
-  text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
-}
-.summary :deep(p) {
-  margin: 0;
-}
-
-.clamp-3 {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #ccc;
+  margin-bottom: 24px;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.summary :deep(p) {
+  margin: 0;
+}
 
-/* ACTIONS */
+/* ── ACTIONS ── */
 .actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
-.btn-primary {
-  display: flex;
+.btn-watch {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #fff;
-  color: #000;
+  background: #e50914;
+  color: #fff;
   border: none;
-  padding: 10px 28px;
-  border-radius: 4px;
-  font-weight: 800;
-  font-size: 1.1rem;
-  cursor: pointer;
-  transition: opacity 0.2s;
+  padding: 10px 22px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
   letter-spacing: 1px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.1s;
 }
-.btn-primary:hover {
-  background: rgba(255,255,255,0.8);
+.btn-watch:hover {
+  background: #f40612;
 }
-.btn-primary .icon {
-  color: #e50914; /* Netflix red */
-  font-size: 1.2rem;
+.btn-watch:active {
+  transform: scale(0.97);
 }
 
-.btn-circle {
-  display: flex;
+.btn-icon {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: rgba(42,42,42,0.6);
-  border: 2px solid rgba(255,255,255,0.5);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
   color: #fff;
-  font-size: 1.2rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
 }
-.btn-circle:hover {
+.btn-icon:hover {
   border-color: #fff;
-  background: rgba(255,255,255,0.1);
+  background: rgba(255, 255, 255, 0.14);
+}
+.btn-icon[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: #fff;
 }
 
-/* RIGHT CAST SECTION */
-.cast-sidebar {
-  width: 250px;
+.divider {
+  display: inline-block;
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.18);
+  margin: 0 2px;
 }
 
-.cast-sidebar h3 {
-  font-size: 1.1rem;
-  margin-bottom: 15px;
-  letter-spacing: 2px;
-  color: #fff;
+/* ── RIGHT PANEL ── */
+.right-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 260px;
+  height: 100vh;
+  background: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.8) 100%
+  );
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px;
+  gap: 20px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.right-panel::-webkit-scrollbar {
+  display: none;
+}
+
+.now-showing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.now-img {
+  width: 54px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.now-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+.now-meta {
+  font-size: 0.72rem;
+  color: #777;
+}
+
+.panel-heading {
+  font-size: 0.68rem;
   font-weight: 700;
+  letter-spacing: 2px;
+  color: #999;
+  margin-bottom: 10px;
+}
+
+.episode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.episode-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 2px;
+  transition: background 0.15s;
+}
+.episode-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.episode-thumb {
+  width: 86px;
+  height: 48px;
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #1c1c1c;
+}
+.episode-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ep-title {
+  font-size: 0.8rem;
+  color: #fff;
+  font-weight: 500;
+  margin-bottom: 3px;
+}
+.ep-runtime {
+  font-size: 0.7rem;
+  color: #666;
+}
+
+.view-more {
+  background: transparent;
+  border: none;
+  color: #888;
+  font-size: 0.72rem;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  transition: color 0.2s;
+}
+.view-more:hover {
+  color: #fff;
 }
 
 .cast-list {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 12px;
 }
-
 .cast-item {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 10px;
 }
 
-.cast-item img {
-  width: 48px;
-  height: 48px;
+.cast-avatar {
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   object-fit: cover;
+  flex-shrink: 0;
+  background: #1c1c1c;
 }
-
-.fallback-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: #333;
-}
-
-.cast-names {
+.cast-avatar.fallback {
   display: flex;
-  flex-direction: column;
-}
-
-.real-name {
-  font-size: 0.95rem;
-  color: #fff;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
   font-weight: 600;
-  margin: 0 0 2px 0;
+  color: #aaa;
+  background: #2a2a2a;
 }
 
-.char-name {
+.cast-real {
   font-size: 0.8rem;
-  color: #a3a3a3;
-  margin: 0;
+  color: #fff;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+.cast-char {
+  font-size: 0.7rem;
+  color: #e50914;
 }
 
-/* RESPONSIVE */
+/* ── REDUCED MOTION ── */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ── HIGH CONTRAST ── */
+@media (prefers-contrast: more) {
+  .meta-row,
+  .summary,
+  .now-meta,
+  .ep-runtime {
+    color: #fff;
+  }
+  .badge {
+    border-color: #fff;
+    color: #fff;
+  }
+  .btn-icon {
+    border-color: #fff;
+  }
+  .panel-heading {
+    color: #fff;
+  }
+}
+
+/* ── RESPONSIVE ── */
 @media (max-width: 900px) {
-  .netflix-layout {
-    flex-direction: column;
-    align-items: flex-start;
+  .details-page {
+    height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
   }
-  .cast-sidebar {
+
+  /* On mobile, show poster as a banner at the top */
+  .bg-poster {
+    position: relative;
     width: 100%;
-    margin-top: 50px;
+    height: 55vw;
+    background-size: cover;
+    background-position: center top;
   }
-  .title {
-    font-size: 3rem;
+  .bg-left {
+    display: none;
   }
-  .overlay {
-    background: linear-gradient(to top, #000 0%, rgba(0,0,0,0.9) 40%, transparent 100%);
+  .bg-poster-fade {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 55vw;
+    background: linear-gradient(to top, #0a0a0a 0%, transparent 60%);
   }
-  .cast-list {
+
+  .content {
+    position: relative;
+    padding: 20px 5vw 36px;
+    justify-content: flex-start;
+  }
+  .back-btn {
+    position: relative;
+    top: auto;
+    left: auto;
+    margin-bottom: 16px;
+  }
+
+  .right-panel {
+    position: relative;
+    width: 100%;
+    height: auto;
+    background: #0a0a0a;
+    padding: 24px 5vw;
+  }
+  .episode-list {
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 20px;
   }
-  .cast-item {
-    flex-basis: calc(50% - 20px);
+  .episode-item {
+    flex-basis: calc(50% - 5px);
   }
 }
-@media (max-width: 600px) {
-  .cast-item {
+
+@media (max-width: 480px) {
+  .episode-item {
     flex-basis: 100%;
   }
   .actions {
     flex-wrap: wrap;
+  }
+  .title {
+    font-size: 2rem;
   }
 }
 </style>
